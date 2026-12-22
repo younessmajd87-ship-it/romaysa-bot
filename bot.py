@@ -10,8 +10,10 @@ app = Flask(__name__)
 def send_message(chat_id, text, keyboard=None):
     data = {"chat_id": chat_id, "text": text}
     if keyboard:
-        data["reply_markup"] = {"keyboard": keyboard,
-                                "resize_keyboard": True}
+        data["reply_markup"] = {
+            "keyboard": keyboard,
+            "resize_keyboard": True
+        }
     requests.post(f"{API}/sendMessage", json=data, timeout=15)
 
 @app.route("/")
@@ -20,7 +22,7 @@ def home():
 
 @app.route("/webhook", methods=["POST"])
 def webhook():
-    update = request.json
+    update = request.json or {}
 
     if "message" in update:
         msg = update["message"]
@@ -40,20 +42,20 @@ def webhook():
             send_message(chat_id,
                 f"اسمك: {name}\nTelegram ID: {user.get('id')}")
         elif text == "ℹ️ معلومات الخدمات":
-            send_message(chat_id,
-                "هنا ستجد معلومات الخدمات وشروطها بوضوح.")
+            send_message(chat_id, "معلومات الخدمات وشروطها هنا.")
         elif text == "💬 المساعدة":
-            send_message(chat_id,
-                "اكتب سؤالك وسيتواصل معك فريق الإدارة.")
+            send_message(chat_id, "اكتب سؤالك هنا.")
         elif text == "📞 التواصل":
-            send_message(chat_id,
-                "للتواصل مع الإدارة: @YOUR_USERNAME")
+            send_message(chat_id, "تواصل مع الإدارة.")
         else:
-            send_message(chat_id,
-                "شكراً على رسالتك. اختار خدمة من القائمة.")
+            send_message(chat_id, "شكراً على رسالتك ❤️")
 
     return "OK"
 
-if __name__ == "__main__":
-    app.run(host="0.0.0.0",
-            port=int(os.environ.get("PORT", 10000)))
+url = os.environ.get("RENDER_EXTERNAL_URL")
+if url:
+    requests.post(
+        f"{API}/setWebhook",
+        json={"url": url + "/webhook"},
+        timeout=15
+    )
